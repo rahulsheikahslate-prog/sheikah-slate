@@ -44,6 +44,15 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--card);border:1px
 #ban{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:616px;margin:0 auto;background:var(--accent);color:var(--on);border-radius:14px;padding:14px;display:none;z-index:9;box-shadow:0 8px 28px rgba(0,0,0,.3)}
 #ban.show{display:block}#ban h2{font-size:17px;margin:0 0 6px}#ban ul{margin:0 0 10px;padding-left:18px;max-height:30vh;overflow:auto}
 #ban button{background:var(--on);color:var(--accent);border:0;font-weight:700}
+.buy{margin:6px 0 8px 30px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.bg{display:grid;grid-template-columns:1.4fr 1fr .6fr auto;gap:6px;align-items:center;margin:4px 0}
+.bg input[type=text]{padding:6px 8px;font-size:14px;width:100%}
+.bh{font-size:12px;color:var(--muted)}
+.ic{display:flex;align-items:center;gap:6px;min-width:0}.ic input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.gh{font-size:13px;font-weight:700;color:var(--gold);margin:10px 0 2px;border-bottom:1px solid var(--line)}
+.bg.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:480px){.buy{margin-left:0}}
 </style>
 </head>
 <body>
@@ -55,9 +64,11 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--card);border:1px
   <div id="cur"></div>
   <form class="add" onsubmit="return false"><input type="text" id="nt" placeholder="Add a task" aria-label="New task" autocomplete="off"><button class="p" id="ab" type="button">Add</button></form>
   <div id="list"></div>
+  <div id="shop"></div>
+  <datalist id="locs"></datalist>
   <div class="foot">
     <div id="rs"></div>
-    <div class="acts"><button id="rt" type="button"></button><button id="rn" type="button">Remind me now</button><button id="gs" type="button">Sync with Google Drive</button><button id="ex" type="button">Export to file</button><button id="im" type="button">Import file</button></div>
+    <div class="acts"><button id="rt" type="button"></button><button id="rn" type="button">Remind me now</button><button id="gs" type="button">Sync with Google Drive</button><button id="cid" type="button">Set client ID</button><button id="ex" type="button">Export to file</button><button id="im" type="button">Import file</button></div>
     <input type="file" id="fi" accept="application/json,.json" hidden>
     <p class="muted">Keys: 1–9 pick a task, Q and E (or ← →) switch. Reminders and keys only work while this page is open. Sync keeps your list in a hidden app folder of the Google account you sign in with.</p>
   </div>
@@ -79,6 +90,46 @@ function setCur(id){S.cur=id;persist();render()}
 function step(d){var o=openT();if(!o.length)return;var i=o.findIndex(function(t){return t.id===S.cur});setCur(o[(i+d+o.length)%o.length].id)}
 function autoDone(t){if(t.subs.length)t.done=t.subs.every(function(s){return s.done})}
 function chk(item,onch){var id="c"+item.id,cb=E("input",{type:"checkbox",id:id});cb.checked=item.done;cb.addEventListener("change",function(){item.done=cb.checked;onch&&onch();persist();render()});return E("div",{c:"row"+(item.done?" done":"")},[cb,E("label",{for:id,text:item.text})])}
+var openB={},grpB={},showBought=false,shopOpen=false,refocus=null;
+function bl(x){return x.buy||(x.buy=[])}
+function locKey(l){return (l||"").trim().toLowerCase()}
+function groupBy(entries){var m={},order=[];entries.forEach(function(e){var k=locKey(e.b.loc),g=m[k];if(!g){g=m[k]={label:(e.b.loc||"").trim()||"No location",k:k,items:[]};order.push(g)}g.items.push(e)});
+  order.sort(function(a,b){if(!a.k)return 1;if(!b.k)return -1;return a.label.localeCompare(b.label)});return order}
+function withBuy(row,item){var list=item.buy||[],n=list.filter(function(b){return !b.done}).length;
+  var btn=E("button",{c:"mini",type:"button","aria-label":"Purchase list",text:"\uD83D\uDED2"+(list.length?" "+n+"/"+list.length:""),on:["click",function(){openB[item.id]=!openB[item.id];render()}]});
+  row.insertBefore(btn,row.querySelector("button"));
+  var w=E("div",{},[row]);if(openB[item.id])w.appendChild(buyPanel(item));return w}
+function cell(b,field,ph){var i=E("input",{type:"text",value:b[field]||"","aria-label":field,placeholder:ph});if(field==="loc")i.setAttribute("list","locs");
+  i.addEventListener("change",function(){b[field]=i.value.trim();persist();render()});return i}
+function buyPanel(item){var p=E("div",{c:"buy"}),list=bl(item);
+  var gb=E("input",{type:"checkbox",id:"g"+item.id});gb.checked=!!grpB[item.id];gb.addEventListener("change",function(){grpB[item.id]=gb.checked;render()});
+  p.appendChild(E("div",{c:"row"},[gb,E("label",{for:"g"+item.id,text:"Group by location"})]));
+  p.appendChild(E("div",{c:"bg bh"},[E("span",{text:"Item"}),E("span",{text:"Location"}),E("span",{text:"Qty"}),E("span")]));
+  function line(b){var cb=E("input",{type:"checkbox","aria-label":"Bought"});cb.checked=!!b.done;cb.addEventListener("change",function(){b.done=cb.checked;persist();render()});
+    var x=E("button",{c:"mini",type:"button",text:"\u2715","aria-label":"Remove item",on:["click",function(){list.splice(list.indexOf(b),1);persist();render()}]});
+    return E("div",{c:"bg"+(b.done?" done":"")},[E("div",{c:"ic"},[cb,cell(b,"item","Item")]),cell(b,"loc","Location"),cell(b,"qty","Qty"),x])}
+  if(grpB[item.id]){groupBy(list.map(function(b){return{b:b}})).forEach(function(g){p.appendChild(E("div",{c:"gh",text:g.label+" ("+g.items.length+")"}));g.items.forEach(function(e){p.appendChild(line(e.b))})})}
+  else list.forEach(function(b){p.appendChild(line(b))});
+  var ni=E("input",{type:"text",placeholder:"Item","aria-label":"New item"}),nl=E("input",{type:"text",placeholder:"Location","aria-label":"New location",list:"locs"}),nq=E("input",{type:"text",placeholder:"Qty","aria-label":"New quantity"});
+  function addIt(){var v=ni.value.trim();if(!v)return;bl(item).push({id:uid(),item:v,loc:nl.value.trim(),qty:nq.value.trim(),done:false});refocus=item.id;persist();render()}
+  [ni,nl,nq].forEach(function(i){i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addIt()}})});
+  p.appendChild(E("div",{c:"bg"},[ni,nl,nq,E("button",{c:"mini",type:"button",text:"Add",on:["click",addIt]})]));
+  if(refocus===item.id){refocus=null;setTimeout(function(){ni.focus()},0)}
+  return p}
+function allBuy(){var out=[];S.tasks.forEach(function(t){(t.buy||[]).forEach(function(b){out.push({b:b,src:t.text})});t.subs.forEach(function(s){(s.buy||[]).forEach(function(b){out.push({b:b,src:t.text+" \u203A "+s.text})})})});return out}
+function renderShop(){var all=allBuy(),box=$("shop");box.innerHTML="";
+  var dl=$("locs");dl.innerHTML="";var seen={};all.forEach(function(e){var l=(e.b.loc||"").trim(),k=locKey(l);if(l&&!seen[k]){seen[k]=1;dl.appendChild(E("option",{value:l}))}});
+  if(!all.length)return;
+  var open=all.filter(function(e){return !e.b.done}).length;
+  var det=E("details",{c:"foot"});if(shopOpen)det.open=true;det.addEventListener("toggle",function(){shopOpen=det.open});
+  det.appendChild(E("summary",{text:"Shopping list by location ("+open+" to buy)"}));
+  var sb=E("input",{type:"checkbox",id:"sbk"});sb.checked=showBought;sb.addEventListener("change",function(){showBought=sb.checked;render()});
+  det.appendChild(E("div",{c:"row"},[sb,E("label",{for:"sbk",text:"Show bought items"})]));
+  groupBy(all.filter(function(e){return showBought||!e.b.done})).forEach(function(g){
+    det.appendChild(E("div",{c:"gh",text:g.label+" ("+g.items.length+")"}));
+    g.items.forEach(function(e){var cb=E("input",{type:"checkbox","aria-label":"Bought"});cb.checked=!!e.b.done;cb.addEventListener("change",function(){e.b.done=cb.checked;persist();render()});
+      det.appendChild(E("div",{c:"row"+(e.b.done?" done":"")},[cb,E("label",{text:e.b.item+(e.b.qty?" \u00D7 "+e.b.qty:"")}),E("span",{c:"muted",text:e.src})]))})});
+  box.appendChild(det)}
 function render(){
   ensureCur();var o=openT(),cur=S.tasks.filter(function(t){return t.id===S.cur})[0];
   var hot=$("hot");hot.innerHTML="";
@@ -86,7 +137,8 @@ function render(){
   if(!o.length)hot.appendChild(E("span",{c:"muted",text:"No open tasks"}));
   var c=$("cur");c.innerHTML="";
   if(cur){var box=E("div",{c:"cur"},[E("div",{c:"tag",text:"CURRENT"}),E("h2",{text:cur.text})]);
-    cur.subs.forEach(function(s){box.appendChild(chk(s,function(){autoDone(cur)}))});
+    box.appendChild(withBuy(E("div",{c:"row"},[E("span",{c:"muted",text:"Purchase list for this task"})]),cur));
+    cur.subs.forEach(function(s){box.appendChild(withBuy(chk(s,function(){autoDone(cur)}),s))});
     box.appendChild(E("div",{c:"acts"},[
       E("button",{c:"p",type:"button",text:"Complete task",on:["click",function(){cur.done=true;cur.subs.forEach(function(s){s.done=true});persist();render()}]}),
       E("button",{type:"button",text:"Next ▶ (E)",on:["click",function(){step(1)}]})]));
@@ -100,8 +152,8 @@ function render(){
     r.appendChild(E("button",{c:"mini",type:"button",text:"▲","aria-label":"Move up",on:["click",function(){if(i>0){S.tasks.splice(i-1,0,S.tasks.splice(i,1)[0]);persist();render()}}]}));
     r.appendChild(E("button",{c:"mini",type:"button",text:"▼","aria-label":"Move down",on:["click",function(){if(i<S.tasks.length-1){S.tasks.splice(i+1,0,S.tasks.splice(i,1)[0]);persist();render()}}]}));
     r.appendChild(E("button",{c:"mini",type:"button",text:"✕","aria-label":"Delete "+t.text,on:["click",function(){S.tasks.splice(i,1);persist();render()}]}));
-    d.appendChild(r);
-    if(t.subs.length){var sb=E("div",{c:"subs"});t.subs.forEach(function(s,j){var sr=chk(s,function(){autoDone(t)});sr.appendChild(E("button",{c:"mini",type:"button",text:"✕","aria-label":"Delete "+s.text,on:["click",function(){t.subs.splice(j,1);autoDone(t);persist();render()}]}));sb.appendChild(sr)});d.appendChild(sb)}
+    d.appendChild(withBuy(r,t));
+    if(t.subs.length){var sb=E("div",{c:"subs"});t.subs.forEach(function(s,j){var sr=chk(s,function(){autoDone(t)});sr.appendChild(E("button",{c:"mini",type:"button",text:"✕","aria-label":"Delete "+s.text,on:["click",function(){t.subs.splice(j,1);autoDone(t);persist();render()}]}));sb.appendChild(withBuy(sr,s))});d.appendChild(sb)}
     var inp=E("input",{type:"text",placeholder:"Add subtask","aria-label":"Subtask for "+t.text,autocomplete:"off"});
     function go(){var v=inp.value.trim();if(!v)return;t.subs.push({id:uid(),text:v,done:false});t.done=false;persist();render()}
     inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go()}});
@@ -113,6 +165,7 @@ function render(){
   $("cnt").textContent=u.length?dn+" of "+u.length+" done":"Nothing to track yet";
   $("rt").textContent=S.remind?"Turn reminders off":"Turn reminders on";
   $("rs").textContent="Reminders every 30 minutes: "+(S.remind?"on":"off");
+  renderShop();
 }
 function openList(){var out=[],cur=S.tasks.filter(function(t){return t.id===S.cur})[0],ord=S.tasks.slice();
   if(cur)ord=[cur].concat(ord.filter(function(t){return t!==cur}));
@@ -135,7 +188,7 @@ $("ex").addEventListener("click",function(){var b=new Blob([JSON.stringify({task
 $("im").addEventListener("click",function(){$("fi").click()});
 $("fi").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var x=clean(JSON.parse(r.result));if(x){S.tasks=x.tasks;S.cur=x.cur||null;persist();render()}}catch(e){}};r.readAsText(f)});
 lsLoad();render();sched();
-var CLIENT_ID="875489238711-9ufepiunae9afpmsst634pj0j2hd97as.apps.googleusercontent.com",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
+var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"875489238711-9ufepiunae9afpmsst634pj0j2hd97as.apps.googleusercontent.com",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
 function setSync(t){$("sync").textContent=t}
 function configured(){return CLIENT_ID.indexOf("PASTE")!==0&&CLIENT_ID.length>10}
 function initAuth(){if(!configured()||!window.google||!google.accounts)return false;
@@ -162,7 +215,9 @@ async function syncNow(){if(busy||!tok||Date.now()>exp)return;busy=true;
 function linked(){try{return localStorage.getItem("hotbar-linked")==="1"}catch(e){return false}}
 function syncDo(){if(!configured()||!linked())return;if(tok&&Date.now()<exp)syncNow();else auth(false)}
 function schedPush(){clearTimeout(pushT);pushT=setTimeout(syncDo,1500)}
-$("gs").addEventListener("click",function(){if(!configured()){setSync("Add your client ID in index.html");return}if(!initAuth()){setSync("Google script not loaded yet");return}auth(true)});
+function setCid(){var v=prompt("Paste your Google OAuth client ID (ends in .apps.googleusercontent.com)",configured()?CLIENT_ID:"");if(v&&v.trim()){try{localStorage.setItem("hotbar-cid",v.trim());localStorage.removeItem("hotbar-linked")}catch(e){}location.reload()}}
+$("cid").addEventListener("click",setCid);
+$("gs").addEventListener("click",function(){if(!configured()){setCid();return}if(!initAuth()){setSync("Google script not loaded yet");return}auth(true)});
 setInterval(function(){if(!document.hidden)syncDo()},60000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)syncDo()});
 window.addEventListener("load",function(){syncDo()});
