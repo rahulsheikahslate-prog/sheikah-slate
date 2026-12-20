@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Task Hotbar</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#141a17">
+<meta name="theme-color" content="#070d12">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,6 +57,35 @@ summary{cursor:pointer;font-weight:600}
 .nh{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
 .cur h2+input,.cur input.ren{width:100%;font-size:20px}
 .npv{margin:2px 0 4px 32px;font-size:13px;color:var(--muted);cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+
+/* Sheikah slate theme */
+:root:root{--bg:#070d12;--card:rgba(8,20,28,.85);--ink:#d8f1f7;--muted:#6f98a6;--line:rgba(110,215,255,.26);--accent:#3fc8ee;--on:#021822;--gold:#7fe3ff;--glow:#7fe3ff;color-scheme:dark}
+html{background:#070d12}
+body{background-color:#070d12;min-height:100vh;font-family:"Optima","Candara","Segoe UI",system-ui,sans-serif;
+background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .85 0 0 0 0 .95 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%237fe3ff' fill-opacity='.06'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse 90% 45% at 50% -8%,rgba(63,200,238,.2),transparent 70%),radial-gradient(ellipse 70% 40% at 50% 115%,rgba(63,200,238,.08),transparent 70%);
+background-size:240px 240px,56px 98px,auto,auto}
+h1{font-weight:300;font-size:20px;letter-spacing:.3em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--line);text-shadow:0 0 8px rgba(127,227,255,.45)}
+button{border-radius:2px;background:rgba(127,227,255,.05);border-color:var(--line)}
+button:hover{border-color:var(--accent);box-shadow:0 0 8px rgba(63,200,238,.35)}
+button.p{background:var(--accent);color:var(--on);border-color:var(--accent)}
+input[type=text],.buy textarea{background:rgba(0,0,0,.35);border-radius:2px}
+.bar{height:3px;border-radius:0;background:rgba(127,227,255,.12)}.bar i{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.t{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:2px}
+.t.cu{background:linear-gradient(90deg,rgba(127,227,255,.13),transparent 75%);border-bottom-color:rgba(127,227,255,.7)}
+.t>div:first-child>.row:first-child::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);margin-right:2px}
+.t>div:first-child>.row.done:first-child::before{display:none}
+.t.cu>div:first-child>.row:first-child::before,.cur .tag::before,.slot.on::after{background:var(--glow);border:0;box-shadow:0 0 6px 2px rgba(127,227,255,.7),0 0 16px 5px rgba(127,227,255,.25)}
+.cur{position:relative;background:rgba(127,227,255,.05);border:1px solid rgba(127,227,255,.4);border-radius:0;box-shadow:inset 0 0 24px rgba(127,227,255,.06),0 0 18px rgba(127,227,255,.08)}
+.cur::before,.cur::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--glow)}
+.cur::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.cur::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.cur .tag{display:flex;align-items:center;gap:8px;letter-spacing:.22em}
+.cur .tag::before{content:"";width:9px;height:9px;border-radius:50%}
+.slot{border-radius:2px;background:rgba(127,227,255,.04)}
+.slot.on{border:1px solid var(--gold);box-shadow:0 0 12px rgba(127,227,255,.3)}
+.slot.on::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%}
+.buy,.foot{background:rgba(0,0,0,.3);border-radius:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
