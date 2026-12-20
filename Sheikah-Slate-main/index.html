@@ -121,6 +121,7 @@ button{touch-action:manipulation}
   .foot .acts button{flex:1 1 45%}
   .npv{margin-left:36px}
 }
+#clr{margin:10px 0}#clr button{width:100%}
 </style>
 </head>
 <body>
@@ -132,6 +133,7 @@ button{touch-action:manipulation}
   <div id="cur"></div>
   <form class="add" onsubmit="return false"><input type="text" id="nt" placeholder="Add a task" aria-label="New task" autocomplete="off"><button class="p" id="ab" type="button">Add</button></form>
   <div id="list"></div>
+  <div id="clr"></div>
   <div id="shop"></div>
   <datalist id="locs"></datalist>
   <div class="foot">
@@ -223,6 +225,11 @@ function notesPanel(item){var p=E("div",{c:"buy"}),ns=item.notes||[];
     p.appendChild(E("div",{c:"nh"},[E("span",{text:new Date(n.ts).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}),del]));p.appendChild(t)});
   if(refocusN===item.id){refocusN=null;setTimeout(function(){ta.focus()},0)}
   return p}
+function renderClear(){var n=S.tasks.filter(function(t){return t.done}).length,b=$("clr");b.innerHTML="";if(!n)return;
+  b.appendChild(E("button",{type:"button",text:"Clear completed ("+n+")",on:["click",function(){
+    var m=S.tasks.filter(function(t){return t.done}).length;if(!m)return;
+    if(!confirm("Delete "+m+" completed task"+(m>1?"s":"")+" with their subtasks, notes and purchase items? This cannot be undone. Tip: use Export to file first if you want a copy."))return;
+    S.tasks=S.tasks.filter(function(t){return !t.done});persist();render()}]}))}
 function render(){
   ensureCur();var o=openT(),cur=S.tasks.filter(function(t){return t.id===S.cur})[0];
   var hot=$("hot");hot.innerHTML="";
@@ -231,7 +238,7 @@ function render(){
   zone="cur";var c=$("cur");c.innerHTML="";
   if(cur){var box=E("div",{c:"cur"},[E("div",{c:"tag",text:"CURRENT"}),(nameEl(cur,"cur")||E("h2",{text:cur.text}))]);
     box.appendChild(withNotes(withBuy(E("div",{c:"row"},[E("span",{c:"muted",text:"Purchase list and notes"})]),cur),cur));
-    cur.subs.forEach(function(s){box.appendChild(withBuy(chk(s,function(){autoDone(cur)}),s))});
+    cur.subs.forEach(function(s){box.appendChild(withNotes(withBuy(chk(s,function(){autoDone(cur)}),s),s))});
     box.appendChild(E("div",{c:"acts"},[
       E("button",{c:"p",type:"button",text:"Complete task",on:["click",function(){cur.done=true;cur.subs.forEach(function(s){s.done=true});persist();render()}]}),
       E("button",{type:"button",text:"Next ▶ (E)",on:["click",function(){step(1)}]}),E("button",{type:"button",text:"Rename",on:["click",function(){renaming={id:cur.id,where:"cur"};render()}]})]));
@@ -246,7 +253,7 @@ function render(){
     r.appendChild(E("button",{c:"mini",type:"button",text:"▼","aria-label":"Move down",on:["click",function(){if(i<S.tasks.length-1){S.tasks.splice(i+1,0,S.tasks.splice(i,1)[0]);persist();render()}}]}));
     r.appendChild(E("button",{c:"mini",type:"button",text:"✕","aria-label":"Delete "+t.text,on:["click",function(){S.tasks.splice(i,1);persist();render()}]}));
     d.appendChild(withNotes(withBuy(r,t),t));
-    if(t.subs.length){var sb=E("div",{c:"subs"});t.subs.forEach(function(s,j){var sr=chk(s,function(){autoDone(t)});sr.appendChild(E("button",{c:"mini",type:"button",text:"✕","aria-label":"Delete "+s.text,on:["click",function(){t.subs.splice(j,1);autoDone(t);persist();render()}]}));sb.appendChild(withBuy(sr,s))});d.appendChild(sb)}
+    if(t.subs.length){var sb=E("div",{c:"subs"});t.subs.forEach(function(s,j){var sr=chk(s,function(){autoDone(t)});sr.appendChild(E("button",{c:"mini",type:"button",text:"✕","aria-label":"Delete "+s.text,on:["click",function(){t.subs.splice(j,1);autoDone(t);persist();render()}]}));sb.appendChild(withNotes(withBuy(sr,s),s))});d.appendChild(sb)}
     var inp=E("input",{type:"text",placeholder:"Add subtask","aria-label":"Subtask for "+t.text,autocomplete:"off"});
     function go(){var v=inp.value.trim();if(!v)return;t.subs.push({id:uid(),text:v,done:false});t.done=false;persist();render()}
     inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go()}});
@@ -258,7 +265,7 @@ function render(){
   $("cnt").textContent=u.length?dn+" of "+u.length+" done":"Nothing to track yet";
   $("rt").textContent=S.remind?"Turn reminders off":"Turn reminders on";
   $("rs").textContent="Reminders every 30 minutes: "+(S.remind?"on":"off");
-  renderShop();
+  renderShop();renderClear();
 }
 function openList(){var out=[],cur=S.tasks.filter(function(t){return t.id===S.cur})[0],ord=S.tasks.slice();
   if(cur)ord=[cur].concat(ord.filter(function(t){return t!==cur}));
@@ -281,7 +288,7 @@ $("ex").addEventListener("click",function(){var b=new Blob([JSON.stringify({task
 $("im").addEventListener("click",function(){$("fi").click()});
 $("fi").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var x=clean(JSON.parse(r.result));if(x){S.tasks=x.tasks;S.cur=x.cur||null;persist();render()}}catch(e){}};r.readAsText(f)});
 lsLoad();render();sched();
-var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"PASTE_YOUR_CLIENT_ID_HERE",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
+var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"875489238711-9ufepiunae9afpmsst634pj0j2hd97as.apps.googleusercontent.com",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
 function setSync(t){$("sync").textContent=t}
 function configured(){return CLIENT_ID.indexOf("PASTE")!==0&&CLIENT_ID.length>10}
 function initAuth(){if(!configured()||!window.google||!google.accounts)return false;
