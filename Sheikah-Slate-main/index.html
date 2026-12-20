@@ -86,6 +86,41 @@ input[type=text],.buy textarea{background:rgba(0,0,0,.35);border-radius:2px}
 .slot.on::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%}
 .buy,.foot{background:rgba(0,0,0,.3);border-radius:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Phone layout */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+@media(max-width:600px){
+  main{padding:10px 12px 120px}
+  h1{font-size:17px;letter-spacing:.22em}
+  input[type=text],textarea{font-size:16px!important}
+  button{min-height:44px}
+  .mini{min-width:42px;min-height:42px;padding:6px 8px;font-size:16px}
+  .row{flex-wrap:wrap;row-gap:6px}
+  .row input[type=checkbox]{width:26px;height:26px}
+  .row label{flex:1 1 55%;padding:4px 0}
+  #hot{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -12px 8px;padding:8px 12px;background:rgba(7,13,18,.94);border-bottom:1px solid var(--line);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .slot{min-width:104px;min-height:52px;padding:8px 12px;scroll-snap-align:start}
+  .slot span{font-size:15px}
+  .cur{padding:16px 14px}
+  .cur h2{font-size:24px}
+  .cur .acts button{flex:1 1 40%;min-height:48px}
+  .t{padding:10px 4px}
+  .subs{margin-left:14px;padding-left:8px}
+  .buy{margin:6px 0 8px 0;padding:10px}
+  .bh{display:none}
+  .bg{grid-template-columns:1fr 1fr auto;gap:8px}
+  .bg>.ic,.bg>input:first-child{grid-column:1/-1}
+  .bg input[type=text]{padding:10px;font-size:16px}
+  .ic input[type=checkbox]{width:22px;height:22px}
+  .add{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(7,13,18,.95);border-top:1px solid var(--line);z-index:6}
+  .add input[type=text]{min-height:46px}
+  .add button{min-height:46px;min-width:76px}
+  #ban{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .foot .acts button{flex:1 1 45%}
+  .npv{margin-left:36px}
+}
 </style>
 </head>
 <body>
@@ -246,7 +281,7 @@ $("ex").addEventListener("click",function(){var b=new Blob([JSON.stringify({task
 $("im").addEventListener("click",function(){$("fi").click()});
 $("fi").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var x=clean(JSON.parse(r.result));if(x){S.tasks=x.tasks;S.cur=x.cur||null;persist();render()}}catch(e){}};r.readAsText(f)});
 lsLoad();render();sched();
-var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"875489238711-9ufepiunae9afpmsst634pj0j2hd97as.apps.googleusercontent.com",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
+var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"PASTE_YOUR_CLIENT_ID_HERE",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
 function setSync(t){$("sync").textContent=t}
 function configured(){return CLIENT_ID.indexOf("PASTE")!==0&&CLIENT_ID.length>10}
 function initAuth(){if(!configured()||!window.google||!google.accounts)return false;
