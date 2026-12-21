@@ -129,6 +129,11 @@ button{touch-action:manipulation}
 body{min-height:100vh;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,transparent 1px 14px)}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{height:34px;width:auto;flex:none;color:var(--ink)}
+.sortbar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;color:var(--muted)}
+.sortbar select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 8px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.tab{flex:none;border-radius:999px;font-size:14px;padding:6px 14px;min-height:40px;white-space:nowrap}
+.tab.on{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
 </style>
 </head>
 <body>
@@ -139,6 +144,7 @@ body{min-height:100vh;background-image:repeating-linear-gradient(90deg,rgba(255,
   <div id="hot" role="toolbar" aria-label="Quick switch tasks"></div>
   <div id="cur"></div>
   <form class="add" onsubmit="return false"><input type="text" id="nt" placeholder="Add a task" aria-label="New task" autocomplete="off"><button class="p" id="ab" type="button">Add</button></form>
+  <div id="tabs" class="tabs" role="tablist" aria-label="Filter by location"></div>
   <div id="list"></div>
   <div id="clr"></div>
   <div id="shop"></div>
@@ -161,8 +167,9 @@ function clean(x){return x&&Array.isArray(x.tasks)?x:null}
 function lsLoad(){try{var x=clean(JSON.parse(localStorage.getItem(KEY)));if(x)S=Object.assign(S,x)}catch(e){}}
 function persist(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   schedPush()}
-function openT(){return S.tasks.filter(function(t){return !t.done})}
-function ensureCur(){var o=openT();if(!o.length){S.cur=null;return}if(!o.some(function(t){return t.id===S.cur}))S.cur=o[0].id}
+function openAll(){return S.tasks.filter(function(t){return !t.done})}
+function openT(){return S.tasks.filter(function(t){return !t.done&&inTab(t)})}
+function ensureCur(){var o=openAll();if(!o.length){S.cur=null;return}if(!o.some(function(t){return t.id===S.cur}))S.cur=o[0].id}
 function setCur(id){S.cur=id;persist();render()}
 function step(d){var o=openT();if(!o.length)return;var i=o.findIndex(function(t){return t.id===S.cur});setCur(o[(i+d+o.length)%o.length].id)}
 function autoDone(t){if(t.subs.length)t.done=t.subs.every(function(s){return s.done})}
@@ -195,7 +202,7 @@ function buyPanel(item){var p=E("div",{c:"buy"}),list=bl(item);
   return p}
 function allBuy(){var out=[];S.tasks.forEach(function(t){(t.buy||[]).forEach(function(b){out.push({b:b,src:t.text})});t.subs.forEach(function(s){(s.buy||[]).forEach(function(b){out.push({b:b,src:t.text+" \u203A "+s.text})})})});return out}
 function renderShop(){var all=allBuy(),box=$("shop");box.innerHTML="";
-  var dl=$("locs");dl.innerHTML="";var seen={};all.forEach(function(e){var l=(e.b.loc||"").trim(),k=locKey(l);if(l&&!seen[k]){seen[k]=1;dl.appendChild(E("option",{value:l}))}});
+  var dl=$("locs");dl.innerHTML="";var seen={};S.tasks.forEach(function(t){var l=(t.loc||"").trim(),k=locKey(l);if(l&&!seen[k]){seen[k]=1;dl.appendChild(E("option",{value:l}))}});all.forEach(function(e){var l=(e.b.loc||"").trim(),k=locKey(l);if(l&&!seen[k]){seen[k]=1;dl.appendChild(E("option",{value:l}))}});
   if(!all.length)return;
   var open=all.filter(function(e){return !e.b.done}).length;
   var det=E("details",{c:"foot"});if(shopOpen)det.open=true;det.addEventListener("toggle",function(){shopOpen=det.open});
@@ -237,29 +244,64 @@ function renderClear(){var n=S.tasks.filter(function(t){return t.done}).length,b
     var m=S.tasks.filter(function(t){return t.done}).length;if(!m)return;
     if(!confirm("Delete "+m+" completed task"+(m>1?"s":"")+" with their subtasks, notes and purchase items? This cannot be undone. Tip: use Export to file first if you want a copy."))return;
     S.tasks=S.tasks.filter(function(t){return !t.done});persist();render()}]}))}
-function render(){
+var openL={};
+function seqTasks(){return S.tasks.filter(inTab)}
+function moveTask(t,dir){var arr=S.tasks,idx=arr.indexOf(t),k=locKey(t.loc),j=idx;
+  do{j+=dir}while(j>=0&&j<arr.length&&!inTab(arr[j]));
+  if(j<0||j>=arr.length)return;var o=arr[j];arr[j]=t;arr[idx]=o;persist();render()}
+function withLoc(w,item){var row=w.firstChild,loc=(item.loc||"").trim();
+  var btn=E("button",{c:"mini",type:"button","aria-label":"Location",text:"\uD83D\uDCCD",on:["click",function(){openL[item.id]=!openL[item.id];render()}]});
+  row.insertBefore(btn,row.querySelector("button"));
+  if(openL[item.id]){
+    var i=E("input",{type:"text",value:item.loc||"",placeholder:"Location, e.g. Home or Office","aria-label":"Task location",list:"locs"});
+    var save=function(){var v=i.value.trim();if(v!==(item.loc||"")){item.loc=v;persist()}openL[item.id]=false;render()};
+    i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();save()}else if(e.key==="Escape"){openL[item.id]=false;render()}});
+    i.addEventListener("change",save);
+    w.insertBefore(E("div",{c:"buy"},[i]),row.nextSibling);
+    setTimeout(function(){i.focus()},0)
+  }else if(loc){
+    var tag=E("div",{c:"npv",title:"Location",on:["click",function(){openL[item.id]=true;render()}]});tag.textContent="\uD83D\uDCCD "+loc;
+    w.insertBefore(tag,row.nextSibling)}
+  return w}
+function locTabs(){var m={},order=[],none=0;
+  S.tasks.forEach(function(t){var k=locKey(t.loc);if(!k){none++;return}if(!m[k]){m[k]={k:k,label:(t.loc||"").trim()};order.push(m[k])}});
+  order.sort(function(a,b){return a.label.localeCompare(b.label)});return{tabs:order,none:none}}
+function tabsFix(){var lt=locTabs(),t=S.tab;
+  var ok=!t||t==="all"||(t==="__none"&&lt.none>0&&lt.tabs.length>0)||lt.tabs.some(function(x){return x.k===t});if(!ok)S.tab="all"}
+function inTab(t){var k=locKey(t.loc);if(!S.tab||S.tab==="all")return true;if(S.tab==="__none")return !k;return k===S.tab}
+function tabLoc(){var lt=locTabs();for(var i=0;i<lt.tabs.length;i++){if(lt.tabs[i].k===S.tab)return lt.tabs[i].label}return ""}
+function renderTabs(){var box=$("tabs");box.innerHTML="";var lt=locTabs();
+  if(!lt.tabs.length){box.style.display="none";return}box.style.display="";
+  var cur=S.tab||"all";
+  function cnt(f){return S.tasks.filter(function(t){return !t.done&&f(t)}).length}
+  function tab(key,label,n){box.appendChild(E("button",{type:"button",role:"tab","aria-selected":String(cur===key),c:"tab"+(cur===key?" on":""),text:label+" ("+n+")",
+    on:["click",function(){S.tab=key;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}]}))}
+  tab("all","All",cnt(function(){return true}));
+  lt.tabs.forEach(function(x){tab(x.k,x.label,cnt(function(t){return locKey(t.loc)===x.k}))});
+  if(lt.none)tab("__none","No location",cnt(function(t){return !locKey(t.loc)}))}
+function render(){tabsFix();
   ensureCur();var o=openT(),cur=S.tasks.filter(function(t){return t.id===S.cur})[0];
   var hot=$("hot");hot.innerHTML="";
   o.slice(0,9).forEach(function(t,i){hot.appendChild(E("button",{c:"slot"+(t.id===S.cur?" on":""),type:"button","aria-label":"Slot "+(i+1)+": "+t.text,on:["click",function(){setCur(t.id)}]},[E("b",{text:String(i+1)}),E("span",{text:t.text})]))});
   if(!o.length)hot.appendChild(E("span",{c:"muted",text:"No open tasks"}));
   zone="cur";var c=$("cur");c.innerHTML="";
   if(cur){var box=E("div",{c:"cur"},[E("div",{c:"tag",text:"CURRENT"}),(nameEl(cur,"cur")||E("h2",{text:cur.text}))]);
-    box.appendChild(withNotes(withBuy(E("div",{c:"row"},[E("span",{c:"muted",text:"Purchase list and notes"})]),cur),cur));
+    box.appendChild(withLoc(withNotes(withBuy(E("div",{c:"row"},[E("span",{c:"muted",text:"Purchase list, notes and location"})]),cur),cur),cur));
     cur.subs.forEach(function(s){box.appendChild(withNotes(withBuy(chk(s,function(){autoDone(cur)}),s),s))});
     box.appendChild(E("div",{c:"acts"},[
       E("button",{c:"p",type:"button",text:"Complete task",on:["click",function(){cur.done=true;cur.subs.forEach(function(s){s.done=true});persist();render()}]}),
       E("button",{type:"button",text:"Next ▶ (E)",on:["click",function(){step(1)}]}),E("button",{type:"button",text:"Rename",on:["click",function(){renaming={id:cur.id,where:"cur"};render()}]})]));
     c.appendChild(box)}
-  zone="list";var L=$("list");L.innerHTML="";
+  zone="list";var L=$("list");L.innerHTML="";var lastLocKey=null;
   if(!S.tasks.length)L.appendChild(E("div",{c:"empty",text:"No tasks yet. Add one above."}));
-  S.tasks.forEach(function(t,i){
+  seqTasks().forEach(function(t){
     var d=E("div",{c:"t"+(t.id===S.cur?" cu":"")});
     var r=chk(t,function(){t.subs.forEach(function(s){s.done=t.done})});
     r.appendChild(E("button",{c:"mini",type:"button",text:"★","aria-label":"Make current: "+t.text,on:["click",function(){if(!t.done)setCur(t.id)}]}));
-    r.appendChild(E("button",{c:"mini",type:"button",text:"▲","aria-label":"Move up",on:["click",function(){if(i>0){S.tasks.splice(i-1,0,S.tasks.splice(i,1)[0]);persist();render()}}]}));
-    r.appendChild(E("button",{c:"mini",type:"button",text:"▼","aria-label":"Move down",on:["click",function(){if(i<S.tasks.length-1){S.tasks.splice(i+1,0,S.tasks.splice(i,1)[0]);persist();render()}}]}));
-    r.appendChild(E("button",{c:"mini",type:"button",text:"✕","aria-label":"Delete "+t.text,on:["click",function(){S.tasks.splice(i,1);persist();render()}]}));
-    d.appendChild(withNotes(withBuy(r,t),t));
+    r.appendChild(E("button",{c:"mini",type:"button",text:"▲","aria-label":"Move up",on:["click",function(){moveTask(t,-1)}]}));
+    r.appendChild(E("button",{c:"mini",type:"button",text:"▼","aria-label":"Move down",on:["click",function(){moveTask(t,1)}]}));
+    r.appendChild(E("button",{c:"mini",type:"button",text:"✕","aria-label":"Delete "+t.text,on:["click",function(){S.tasks.splice(S.tasks.indexOf(t),1);persist();render()}]}));
+    d.appendChild(withLoc(withNotes(withBuy(r,t),t),t));
     if(t.subs.length){var sb=E("div",{c:"subs"});t.subs.forEach(function(s,j){var sr=chk(s,function(){autoDone(t)});sr.appendChild(E("button",{c:"mini",type:"button",text:"✕","aria-label":"Delete "+s.text,on:["click",function(){t.subs.splice(j,1);autoDone(t);persist();render()}]}));sb.appendChild(withNotes(withBuy(sr,s),s))});d.appendChild(sb)}
     var inp=E("input",{type:"text",placeholder:"Add subtask","aria-label":"Subtask for "+t.text,autocomplete:"off"});
     function go(){var v=inp.value.trim();if(!v)return;t.subs.push({id:uid(),text:v,done:false});t.done=false;persist();render()}
@@ -272,7 +314,7 @@ function render(){
   $("cnt").textContent=u.length?dn+" of "+u.length+" done":"Nothing to track yet";
   $("rt").textContent=S.remind?"Turn reminders off":"Turn reminders on";
   $("rs").textContent="Reminders every 30 minutes: "+(S.remind?"on":"off");
-  renderShop();renderClear();
+  renderShop();renderClear();renderTabs();
 }
 function openList(){var out=[],cur=S.tasks.filter(function(t){return t.id===S.cur})[0],ord=S.tasks.slice();
   if(cur)ord=[cur].concat(ord.filter(function(t){return t!==cur}));
@@ -283,7 +325,7 @@ function remind(){var o=openList();if(!o.length)return;var ul=$("bl");ul.innerHT
   try{var C=window.AudioContext||window.webkitAudioContext,x=new C(),q=x.createOscillator(),g=x.createGain();q.connect(g);g.connect(x.destination);q.frequency.value=880;g.gain.value=.08;q.start();setTimeout(function(){q.stop();x.close()},250)}catch(e){}}
 function sched(){clearInterval(tick);if(S.remind){next=Date.now()+EVERY;tick=setInterval(function(){if(Date.now()>=next){next=Date.now()+EVERY;remind()}},15000)}}
 function perm(){try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
-function add(){var i=$("nt"),v=i.value.trim();if(!v)return;S.tasks.push({id:uid(),text:v,done:false,subs:[]});i.value="";persist();render();i.focus()}
+function add(){var i=$("nt"),v=i.value.trim();if(!v)return;S.tasks.push({id:uid(),text:v,done:false,subs:[],loc:tabLoc()});i.value="";persist();render();i.focus()}
 $("ab").addEventListener("click",function(){perm();add()});
 $("nt").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();add()}});
 $("bc").addEventListener("click",function(){$("ban").classList.remove("show")});
@@ -295,7 +337,7 @@ $("ex").addEventListener("click",function(){var b=new Blob([JSON.stringify({task
 $("im").addEventListener("click",function(){$("fi").click()});
 $("fi").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var x=clean(JSON.parse(r.result));if(x){S.tasks=x.tasks;S.cur=x.cur||null;persist();render()}}catch(e){}};r.readAsText(f)});
 lsLoad();render();sched();
-var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"875489238711-9ufepiunae9afpmsst634pj0j2hd97as.apps.googleusercontent.com",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
+var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"PASTE_YOUR_CLIENT_ID_HERE",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
 function setSync(t){$("sync").textContent=t;$("gs").setAttribute("data-state",/^Synced/.test(t)?"ok":/Syncing/.test(t)?"busy":/error|Reconnect|failed/i.test(t)?"warn":"idle")}
 function configured(){return CLIENT_ID.indexOf("PASTE")!==0&&CLIENT_ID.length>10}
 function initAuth(){if(!configured()||!window.google||!google.accounts)return false;
