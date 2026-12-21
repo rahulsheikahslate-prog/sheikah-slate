@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Sheikah Slate">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#15171b">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -294,7 +295,7 @@ $("ex").addEventListener("click",function(){var b=new Blob([JSON.stringify({task
 $("im").addEventListener("click",function(){$("fi").click()});
 $("fi").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var x=clean(JSON.parse(r.result));if(x){S.tasks=x.tasks;S.cur=x.cur||null;persist();render()}}catch(e){}};r.readAsText(f)});
 lsLoad();render();sched();
-var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"875489238711-9ufepiunae9afpmsst634pj0j2hd97as.apps.googleusercontent.com",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
+var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"PASTE_YOUR_CLIENT_ID_HERE",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
 function setSync(t){$("sync").textContent=t;$("gs").setAttribute("data-state",/^Synced/.test(t)?"ok":/Syncing/.test(t)?"busy":/error|Reconnect|failed/i.test(t)?"warn":"idle")}
 function configured(){return CLIENT_ID.indexOf("PASTE")!==0&&CLIENT_ID.length>10}
 function initAuth(){if(!configured()||!window.google||!google.accounts)return false;
