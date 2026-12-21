@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Task Hotbar</title>
+<title>Sheikah Slate</title>
+<meta name="apple-mobile-web-app-title" content="Sheikah Slate">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#070d12">
+<meta name="theme-color" content="#15171b">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -58,33 +59,28 @@ summary{cursor:pointer;font-weight:600}
 .cur h2+input,.cur input.ren{width:100%;font-size:20px}
 .npv{margin:2px 0 4px 32px;font-size:13px;color:var(--muted);cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
 
-/* Sheikah slate theme */
-:root:root{--bg:#070d12;--card:rgba(8,20,28,.85);--ink:#d8f1f7;--muted:#6f98a6;--line:rgba(110,215,255,.26);--accent:#3fc8ee;--on:#021822;--gold:#7fe3ff;--glow:#7fe3ff;color-scheme:dark}
-html{background:#070d12}
-body{background-color:#070d12;min-height:100vh;font-family:"Optima","Candara","Segoe UI",system-ui,sans-serif;
-background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .85 0 0 0 0 .95 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%237fe3ff' fill-opacity='.06'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse 90% 45% at 50% -8%,rgba(63,200,238,.2),transparent 70%),radial-gradient(ellipse 70% 40% at 50% 115%,rgba(63,200,238,.08),transparent 70%);
-background-size:240px 240px,56px 98px,auto,auto}
-h1{font-weight:300;font-size:20px;letter-spacing:.3em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--line);text-shadow:0 0 8px rgba(127,227,255,.45)}
-button{border-radius:2px;background:rgba(127,227,255,.05);border-color:var(--line)}
-button:hover{border-color:var(--accent);box-shadow:0 0 8px rgba(63,200,238,.35)}
-button.p{background:var(--accent);color:var(--on);border-color:var(--accent)}
-input[type=text],.buy textarea{background:rgba(0,0,0,.35);border-radius:2px}
-.bar{height:3px;border-radius:0;background:rgba(127,227,255,.12)}.bar i{background:var(--accent);box-shadow:0 0 8px var(--accent)}
-.t{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:2px}
-.t.cu{background:linear-gradient(90deg,rgba(127,227,255,.13),transparent 75%);border-bottom-color:rgba(127,227,255,.7)}
-.t>div:first-child>.row:first-child::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);margin-right:2px}
+/* Clean theme */
+:root:root{--bg:#fafaf8;--card:#ffffff;--ink:#1c1c1a;--muted:#6b6b66;--line:#e3e3de;--accent:#2f6f5e;--on:#ffffff;--gold:#2f6f5e;--glow:#2f6f5e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#121413;--card:#1a1d1b;--ink:#ecece8;--muted:#9a9a94;--line:#2b2f2c;--accent:#7cc4a8;--on:#0d1411;--gold:#7cc4a8;--glow:#7cc4a8;color-scheme:dark}}
+html,body{background:var(--bg)}
+body{font-family:"FOT-Rodin Pro","FOT-Rodin","Rodin Pro","Rodin",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:italic;background-image:none}
+h1{font-size:22px;font-weight:700;letter-spacing:0;text-transform:none;text-shadow:none;border:0;padding:0}
+button{border-radius:8px;box-shadow:none}
+.bar{height:4px;border-radius:2px}.bar i{background:var(--accent);box-shadow:none}
+.t{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:0}
+.t.cu{background:color-mix(in srgb,var(--accent) 7%,transparent);border-bottom-color:var(--line)}
+.t>div:first-child>.row:first-child::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);margin-right:2px}
 .t>div:first-child>.row.done:first-child::before{display:none}
-.t.cu>div:first-child>.row:first-child::before,.cur .tag::before,.slot.on::after{background:var(--glow);border:0;box-shadow:0 0 6px 2px rgba(127,227,255,.7),0 0 16px 5px rgba(127,227,255,.25)}
-.cur{position:relative;background:rgba(127,227,255,.05);border:1px solid rgba(127,227,255,.4);border-radius:0;box-shadow:inset 0 0 24px rgba(127,227,255,.06),0 0 18px rgba(127,227,255,.08)}
-.cur::before,.cur::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--glow)}
-.cur::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
-.cur::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
-.cur .tag{display:flex;align-items:center;gap:8px;letter-spacing:.22em}
-.cur .tag::before{content:"";width:9px;height:9px;border-radius:50%}
-.slot{border-radius:2px;background:rgba(127,227,255,.04)}
-.slot.on{border:1px solid var(--gold);box-shadow:0 0 12px rgba(127,227,255,.3)}
+.t.cu>div:first-child>.row:first-child::before,.cur .tag::before,.slot.on::after{background:var(--accent);border-color:var(--accent);box-shadow:none}
+.cur{border:1px solid var(--line);border-radius:12px;box-shadow:none;background:var(--card)}
+.cur .tag{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.cur .tag::before{content:"";width:8px;height:8px;border-radius:50%}
+.slot{border-radius:8px}
+.slot.on{border:1px solid var(--accent);box-shadow:none}
 .slot.on::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%}
-.buy,.foot{background:rgba(0,0,0,.3);border-radius:2px}
+.buy,.foot{background:var(--card);border-radius:10px}
+.t>div:first-child>.row>label,.subs>div>.row>label,.cur>div>.row>label,.cur h2,.slot span{font-weight:700}
+.cur h2{font-size:22px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Phone layout */
@@ -100,7 +96,7 @@ button{touch-action:manipulation}
   .row{flex-wrap:wrap;row-gap:6px}
   .row input[type=checkbox]{width:26px;height:26px}
   .row label{flex:1 1 55%;padding:4px 0}
-  #hot{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -12px 8px;padding:8px 12px;background:rgba(7,13,18,.94);border-bottom:1px solid var(--line);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  #hot{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -12px 8px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
   .slot{min-width:104px;min-height:52px;padding:8px 12px;scroll-snap-align:start}
   .slot span{font-size:15px}
   .cur{padding:16px 14px}
@@ -114,7 +110,7 @@ button{touch-action:manipulation}
   .bg>.ic,.bg>input:first-child{grid-column:1/-1}
   .bg input[type=text]{padding:10px;font-size:16px}
   .ic input[type=checkbox]{width:22px;height:22px}
-  .add{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(7,13,18,.95);border-top:1px solid var(--line);z-index:6}
+  .add{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:6}
   .add input[type=text]{min-height:46px}
   .add button{min-height:46px;min-width:76px}
   #ban{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -122,11 +118,21 @@ button{touch-action:manipulation}
   .npv{margin-left:36px}
 }
 #clr{margin:10px 0}#clr button{width:100%}
+.top{align-items:center}
+#gs{font-size:13px;min-height:36px;padding:6px 14px;border-radius:999px;white-space:nowrap}
+#gs::before{content:"\27F3";margin-right:6px}
+#gs[data-state=ok]{border-color:var(--accent);color:var(--accent)}
+#gs[data-state=warn]{border-color:#c0562a;color:#c0562a}
+/* Logo and pinstripes */
+:root:root,:root:root:not([data-theme="light"]){--bg:#15171b;--card:#1c1f24;--ink:#f2f2ef;--muted:#9da1a9;--line:rgba(255,255,255,.14);--accent:#7cc4a8;--on:#0d1411;--gold:#7cc4a8;--glow:#7cc4a8;color-scheme:dark}
+body{min-height:100vh;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,transparent 1px 14px)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{height:34px;width:auto;flex:none;color:var(--ink)}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><h1>Task Hotbar</h1><span class="muted" id="sync">Local only</span></div>
+  <div class="top"><div class="brand"><svg class="logo" viewBox="0 0 641.849 593.36" role="img" aria-label="Sheikah Slate logo"><path fill="currentColor" d="M50.653,298.662c0,10.303-8.352,18.654-18.654,18.654s-18.654-8.352-18.654-18.654 s8.352-18.654,18.654-18.654S50.653,288.36,50.653,298.662z M31.998,330.66C14.355,330.66,0,316.306,0,298.663 c0-16.845,13.093-30.659,29.633-31.878c8.943-88.385,56.881-166.75,131.852-215.285l2.99,4.623 C91.065,103.649,44.072,180.325,35.168,266.825c15.261,1.509,27.385,13.786,28.689,29.105l56.669,0.474l-0.048,5.507l-56.623-0.474 C62.441,317.784,48.704,330.66,31.998,330.66z M58.489,298.663c0-14.607-11.883-26.491-26.491-26.491S5.507,284.055,5.507,298.663 c0,14.607,11.883,26.491,26.491,26.491S58.489,313.27,58.489,298.663z M207.872,46.593c9.429,0,17.074-7.644,17.074-17.074 c0-9.43-7.645-17.074-17.074-17.074s-17.073,7.644-17.073,17.074C190.798,38.948,198.442,46.593,207.872,46.593z M178.354,29.519 C178.354,13.243,191.595,0,207.872,0s29.519,13.243,29.519,29.519c0,16.277-13.241,29.52-29.519,29.52 S178.354,45.796,178.354,29.519z M183.861,29.519c0,13.24,10.773,24.013,24.011,24.013s24.011-10.773,24.011-24.013 S221.111,5.507,207.872,5.507S183.861,16.279,183.861,29.519z M405.364,29.519c0-14.637,11.907-26.544,26.544-26.544 c14.637,0,26.547,11.907,26.547,26.544c0,3.323-0.641,6.492-1.761,9.426c77.328,41.209,133.163,116.705,149.561,202.492 l-5.411,1.033c-16.079-84.124-70.818-158.164-146.632-198.608c-4.73,7.329-12.952,12.203-22.304,12.203 C417.272,56.064,405.364,44.155,405.364,29.519z M410.872,29.519c0,11.601,9.436,21.038,21.037,21.038s21.04-9.437,21.04-21.038 c0-11.6-9.439-21.037-21.04-21.037S410.872,17.919,410.872,29.519z M431.91,44.696c8.382,0,15.176-6.795,15.176-15.177 s-6.795-15.177-15.176-15.177c-8.382,0-15.177,6.795-15.177,15.177S423.528,44.696,431.91,44.696z M466.955,464.209 c7.474,0,13.534-6.059,13.534-13.534c0-7.475-6.06-13.534-13.534-13.534s-13.534,6.059-13.534,13.534 C453.421,458.149,459.48,464.209,466.955,464.209z M608.695,277.122c-10.71,0-19.392,8.682-19.392,19.392 c0,10.71,8.682,19.392,19.392,19.392c10.71,0,19.392-8.682,19.392-19.392C628.088,285.805,619.406,277.122,608.695,277.122z M641.849,296.514c0,17.989-14.411,32.647-32.29,33.111c-11.712,103.562-78.311,193.393-174.342,234.822l-2.501,1.08l-33.041-74.311 l2.571-1.097c15.926-6.792,30.977-15.582,44.807-26.104c-2.566-3.816-4.067-8.405-4.067-13.339 c0-13.217,10.754-23.971,23.971-23.971c13.217,0,23.968,10.754,23.968,23.971s-10.751,23.97-23.968,23.97 c-6.299,0-12.021-2.461-16.303-6.448c-13.519,10.32-28.183,19.023-43.683,25.874l28.559,64.228 c92.787-41.078,157.04-128.418,168.525-228.995c-15.19-2.143-27.094-14.589-28.373-30.037h-59.602v-5.507h59.602 c1.407-16.994,15.664-30.399,33.015-30.399C626.975,263.361,641.849,278.233,641.849,296.514z M448.493,450.675 c0,10.18,8.283,18.462,18.464,18.462c10.178,0,18.461-8.283,18.461-18.462c0-10.181-8.283-18.464-18.461-18.464 C456.775,432.211,448.493,440.494,448.493,450.675z M636.342,296.514c0-15.243-12.402-27.646-27.647-27.646 c-15.245,0-27.647,12.402-27.647,27.646c0,15.245,12.402,27.647,27.647,27.647C623.939,324.161,636.342,311.759,636.342,296.514z M115.272,491.812c-6.255,0-11.326,5.071-11.326,11.326c0,6.255,5.071,11.326,11.326,11.326c6.255,0,11.326-5.071,11.326-11.326 C126.598,496.883,121.527,491.812,115.272,491.812z M135.779,503.138c0,11.309-9.2,20.509-20.507,20.509 c-11.31,0-20.51-9.199-20.51-20.509c0-11.309,9.2-20.509,20.51-20.509C126.58,482.63,135.779,491.829,135.779,503.138z M130.272,503.138c0-8.272-6.728-15.001-15-15.001s-15.003,6.73-15.003,15.001S107,518.14,115.272,518.14 S130.272,511.41,130.272,503.138z M195.604,566.195c0,8.6,6.972,15.572,15.572,15.572c8.6,0,15.572-6.972,15.572-15.572 s-6.972-15.572-15.572-15.572C202.576,550.623,195.604,557.595,195.604,566.195z M241.002,491.667l-18.074,50.075 c9.101,4.393,15.411,13.688,15.411,24.453c0,14.98-12.184,27.166-27.163,27.166s-27.166-12.186-27.166-27.166 c0-14.978,12.187-27.164,27.166-27.164c2.27,0,4.465,0.311,6.574,0.838l16.297-45.159c-23.604-10.219-44.919-24.46-63.536-42.306 l-25.708,25.414l-3.872-3.915l25.614-25.321c-0.065-0.066-0.134-0.126-0.199-0.192c-18.929-19.122-33.926-41.242-44.599-65.775 c-40.582,14.769-68.18,25.674-68.46,25.785l-2.53,1.002l-1.033-2.518c-7.215-17.623-12.706-36.052-16.318-54.772l5.405-1.043 c3.375,17.475,8.414,34.69,14.995,51.213c7.914-3.097,33.66-13.079,68.506-25.732l2.463-0.894l1.016,2.415 c10.455,24.845,25.418,47.201,44.47,66.446c19.671,19.87,42.658,35.394,68.323,46.141L241.002,491.667z M211.177,544.538 c-11.942,0-21.658,9.716-21.658,21.657c0,11.942,9.716,21.658,21.658,21.658c11.94,0,21.656-9.716,21.656-21.658 C232.833,554.253,223.117,544.538,211.177,544.538z M393.987,300.607c2.023-0.131,3.556-1.878,3.425-3.9 c-0.131-2.023-1.877-3.556-3.9-3.425c-2.023,0.131-3.556,1.878-3.425,3.9C390.218,299.206,391.964,300.739,393.987,300.607z M249.378,302.642c-2.023,0.131-3.556,1.878-3.425,3.9c0.131,2.023,1.878,3.556,3.901,3.425c2.023-0.131,3.556-1.878,3.425-3.9 C253.148,304.044,251.401,302.511,249.378,302.642z M366.882,293.139c1.634,25.161-17.438,46.883-42.6,48.517 c-25.162,1.634-46.884-17.439-48.517-42.6c-1.634-25.161,17.438-46.883,42.6-48.517 C343.527,248.905,365.249,267.978,366.882,293.139z M338.636,294.974c-0.621-9.561-8.875-16.808-18.436-16.188 c-9.561,0.621-16.808,8.875-16.188,18.436c0.621,9.561,8.875,16.808,18.436,16.187C332.009,312.788,339.256,304.534,338.636,294.974 z M330.715,379.554c0.916,73.4,18.312,94.859,18.312,123.816c0,35.192-16.679,50.557-27.703,50.557s-27.703-15.365-27.703-50.557 c0-28.957,17.395-50.417,18.312-123.816c-82.886-4.503-123.26-67.716-133.548-86.277c-17.05,2.703-36.304-11.957-32.685-30.052 c1.052-5.754,3.049-9.202,5.346-12.768c-2.372,19.477,21.003,33.975,36.488,20.737c5.733-4.901,13.723-12.141,19.258-16.381 c33.991-26.039,72.384-45.367,114.533-46.229c42.149,0.862,80.542,20.189,114.533,46.229c5.535,4.24,13.525,11.48,19.258,16.381 c15.485,13.238,38.86-1.26,36.488-20.737c2.297,3.566,4.294,7.014,5.346,12.768c3.619,18.096-15.635,32.756-32.685,30.052 C453.974,311.837,413.601,375.05,330.715,379.554z M328.163,365.909c30.373-2.98,55.652-25.47,61.887-55.495l5.394,1.119 c-4.424,21.302-17.753,39.073-35.665,49.684c53.918-14.135,81.723-55.501,91.073-71.974c-24.771-20.572-54.547-42.801-85.533-54.605 c15.002,10.745,26.12,26.857,30.096,45.917l-5.389,1.124c-6.304-30.236-31.958-52.443-61.968-55.397 c-2.247-0.115-4.492-0.175-6.734-0.129c-2.233-0.046-4.47,0.014-6.708,0.128c-33.671,3.246-60.707,30.529-63.282,64.404 l-5.491-0.417c1.735-22.825,13.768-42.888,31.401-55.597c-30.956,11.812-60.7,34.018-85.449,54.572 c9.345,16.465,37.127,57.799,90.993,71.953c-15.026-8.902-26.955-22.916-32.965-40.207l5.201-1.807 c8.987,25.852,32.239,43.84,58.813,46.706c2.455,0.112,4.949,0.173,7.488,0.173C323.641,366.061,325.915,366.003,328.163,365.909z M449.293,197.49l7.4-45.434l-39.421,23.769l-32.836,19.799c26.85,11.113,46.704,26.905,58.887,38.514L449.293,197.49z M356.687,186.707l-16.033-34.65l-19.507-41.777l-19.507,41.777l-16.033,34.65c10.962-2.528,22.936-4.125,35.54-4.41 C333.751,182.581,345.726,184.178,356.687,186.707z M185.602,152.057l7.4,45.434l5.969,36.648 c12.183-11.609,32.037-27.401,58.887-38.514l-32.836-19.799L185.602,152.057z"/></svg><h1>Sheikah Slate</h1></div><button id="gs" type="button" aria-live="polite"><span id="sync">Sync</span></button></div>
   <div class="bar" aria-hidden="true"><i id="fill"></i></div>
   <div class="muted" id="cnt"></div>
   <div id="hot" role="toolbar" aria-label="Quick switch tasks"></div>
@@ -138,7 +144,7 @@ button{touch-action:manipulation}
   <datalist id="locs"></datalist>
   <div class="foot">
     <div id="rs"></div>
-    <div class="acts"><button id="rt" type="button"></button><button id="rn" type="button">Remind me now</button><button id="gs" type="button">Sync with Google Drive</button><button id="cid" type="button">Set client ID</button><button id="ex" type="button">Export to file</button><button id="im" type="button">Import file</button></div>
+    <div class="acts"><button id="rt" type="button"></button><button id="rn" type="button">Remind me now</button><button id="cid" type="button">Set client ID</button><button id="ex" type="button">Export to file</button><button id="im" type="button">Import file</button></div>
     <input type="file" id="fi" accept="application/json,.json" hidden>
     <p class="muted">Keys: 1–9 pick a task, Q and E (or ← →) switch. Reminders and keys only work while this page is open. Sync keeps your list in a hidden app folder of the Google account you sign in with.</p>
   </div>
@@ -289,12 +295,12 @@ $("im").addEventListener("click",function(){$("fi").click()});
 $("fi").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var x=clean(JSON.parse(r.result));if(x){S.tasks=x.tasks;S.cur=x.cur||null;persist();render()}}catch(e){}};r.readAsText(f)});
 lsLoad();render();sched();
 var CLIENT_ID=(function(){try{return localStorage.getItem("hotbar-cid")||""}catch(e){return ""}})()||"875489238711-9ufepiunae9afpmsst634pj0j2hd97as.apps.googleusercontent.com",SCOPE="https://www.googleapis.com/auth/drive.appdata",tok=null,exp=0,tc=null,fid=null,pushT=null,busy=false;
-function setSync(t){$("sync").textContent=t}
+function setSync(t){$("sync").textContent=t;$("gs").setAttribute("data-state",/^Synced/.test(t)?"ok":/Syncing/.test(t)?"busy":/error|Reconnect|failed/i.test(t)?"warn":"idle")}
 function configured(){return CLIENT_ID.indexOf("PASTE")!==0&&CLIENT_ID.length>10}
 function initAuth(){if(!configured()||!window.google||!google.accounts)return false;
   if(!tc)tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
-    callback:function(r){if(r&&r.access_token){tok=r.access_token;exp=Date.now()+(r.expires_in-60)*1000;try{localStorage.setItem("hotbar-linked","1")}catch(e){}syncNow()}else setSync("Tap Sync to reconnect")},
-    error_callback:function(){setSync("Tap Sync to reconnect")}});
+    callback:function(r){if(r&&r.access_token){tok=r.access_token;exp=Date.now()+(r.expires_in-60)*1000;try{localStorage.setItem("hotbar-linked","1")}catch(e){}syncNow()}else setSync("Reconnect")},
+    error_callback:function(){setSync("Reconnect")}});
   return true}
 function auth(interactive){if(!initAuth())return;tc.requestAccessToken({prompt:interactive?"":"none"})}
 async function api(url,opt){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+tok},opt.headers||{});var r=await fetch(url,opt);if(r.status===401){tok=null;throw new Error("auth")}if(!r.ok)throw new Error("http "+r.status);return r}
@@ -310,7 +316,7 @@ async function syncNow(){if(busy||!tok||Date.now()>exp)return;busy=true;
       if(clean(d)&&(d.ts||0)>S.ts){S.tasks=d.tasks;S.cur=d.cur||null;S.remind=d.remind!==false;S.ts=d.ts;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();sched();setSync("Synced");busy=false;return}
       if(clean(d)&&(d.ts||0)===S.ts){setSync("Synced");busy=false;return}}
     await upload();setSync("Synced")
-  }catch(e){setSync(e.message==="auth"?"Tap Sync to reconnect":"Sync error")}
+  }catch(e){setSync(e.message==="auth"?"Reconnect":"Sync error")}
   busy=false}
 function linked(){try{return localStorage.getItem("hotbar-linked")==="1"}catch(e){return false}}
 function syncDo(){if(!configured()||!linked())return;if(tok&&Date.now()<exp)syncNow();else auth(false)}
