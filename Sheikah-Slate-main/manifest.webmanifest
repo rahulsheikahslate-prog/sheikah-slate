@@ -1,6 +1,6 @@
 {
-  "name": "Task Hotbar",
-  "short_name": "Hotbar",
+  "name": "Sheikah Slate",
+  "short_name": "Sheikah Slate",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
